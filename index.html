@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowEasy AI - AI Marketing for Local Businesses | Treasure Coast</title>
+    <meta name="description" content="AI marketing that works for Treasure Coast businesses. Get your free AI growth audit and discover the local leads you're missing.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #00D1C1 0%, #4F46E5 100%);
+            animation: gradientShift 8s ease infinite;
+            background-size: 200% 200%;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .pulse-arrow {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: translateY(0); opacity: 1; }
+            50% { transform: translateY(10px); opacity: 0.5; }
+        }
+        
+        .logo-wave {
+            animation: drawWave 1.2s ease-out forwards;
+        }
+        
+        @keyframes drawWave {
+            from { stroke-dashoffset: 1000; }
+            to { stroke-dashoffset: 0; }
+        }
+        
+        .logo-sprout {
+            animation: popSprout 0.4s ease-out 1.2s forwards;
+            opacity: 0;
+            transform: scale(0);
+        }
+        
+        @keyframes popSprout {
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .card-hover {
+            transition: all 300ms ease-out;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 209, 193, 0.2);
+        }
+        
+        .teal-glow:hover {
+            box-shadow: 0 10px 30px rgba(0, 209, 193, 0.25);
+        }
+        
+        .orange-glow:hover {
+            box-shadow: 0 10px 30px rgba(251, 146, 60, 0.25);
+        }
+        
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(0, 209, 193, 0.3);
+            border-radius: 50%;
+            animation: floatParticle 20s linear infinite;
+        }
+        
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) translateX(100px); opacity: 0; }
+        }
+        
+        .sticky-cta {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            transform: translateY(100%);
+            transition: transform 300ms ease-out;
+        }
+        
+        .sticky-cta.visible {
+            transform: translateY(0);
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 300ms ease-out;
+        }
+        
+        .accordion-content.open {
+            max-height: 500px;
+        }
+        
+        .slide-menu {
+            transform: translateX(-100%);
+            transition: transform 300ms ease-out;
+        }
+        
+        .slide-menu.open {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { createRoot } = ReactDOM;
+        
+        // Logo Components
+        const LogoIcon = ({ size = 48, animated = false }) => (
+            <svg width={size} height={size} viewBox="0 0 100 100" fill="none">
+                <path 
+                    className={animated ? "logo-wave" : ""}
+                    d="M 10,50 Q 30,30 50,50 T 90,50" 
+                    stroke="#00D1C1" 
+                    strokeWidth="6" 
+                    fill="none"
+                    strokeDasharray={animated ? "1000" : "none"}
+                    strokeDashoffset={animated ? "1000" : "0"}
+                />
+                <circle 
+                    className={animated ? "logo-sprout" : ""}
+                    cx="90" 
+                    cy="50" 
+                    r="8" 
+                    fill="#FB923C"
+                />
+            </svg>
+        );
+        
+        const FullLogo = ({ width = 240, animated = false, monochrome = false }) => (
+            <div style={{ width }} className="flex items-center gap-3">
+                <LogoIcon size={48} animated={animated} />
+                <div className="flex flex-col">
+                    <span className={`text-2xl font-bold ${monochrome ? 'text-gray-600' : 'text-gray-900'}`}>
+                        GrowEasy
+                    </span>
+                    <span className={`text-sm ${monochrome ? 'text-gray-400' : 'text-teal-600'}`}>
+                        AI
+                    </span>
+                </div>
+            </div>
+        );
+        
+        // Navigation Component
+        const Navigation = ({ currentPage, onNavigate, transparent = false }) => {
+            const [isScrolled, setIsScrolled] = useState(false);
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+            
+            useEffect(() => {
+                const handleScroll = () => setIsScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+            
+            const bgClass = transparent && !isScrolled 
+                ? 'bg-transparent' 
+                : 'bg-white shadow-sm';
+            
+            return (
+                <>
+                    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${bgClass}`}>
+                        <div className="max-w-7xl mx-auto px-6 py-4">
+                            <div className="flex items-center justify-between">
+                                <button onClick={() => onNavigate('home')} className="cursor-pointer">
+                                    <LogoIcon size={48} />
+                                </button>
+                                
+                                <div className="hidden md:flex items-center gap-8">
+                                    <button onClick={() => onNavigate('services')} className="text-gray-700 hover:text-teal-600 transition-colors">
+                                        Services
+                                    </button>
+                                    <button onClick={() => onNavigate('case-studies')} className="text-gray-700 hover:text-teal-600 transition-colors">
+                                        Case Studies
+                                    </button>
+                                    <button onClick={() => onNavigate('blog')} className="text-gray-700 hover:text-teal-600 transition-colors">
+                                        Blog
+                                    </button>
+                                    <button onClick={() => onNavigate('about')} className="text-gray-700 hover:text-teal-600 transition-colors">
+                                        About
+                                    </button>
+                                    <button onClick={() => onNavigate('contact')} className="text-gray-700 hover:text-teal-600 transition-colors">
+                                        Contact
+                                    </button>
+                                    <button 
+                                        onClick={() => onNavigate('audit')}
+                                        className="bg-teal-600 text-white px-6 py-2.5 rounded-full font-semibold hover:bg-teal-700 teal-glow transition-all"
+                                    >
+                                        Book Audit
+                                    </button>
+                                </div>
+                                
+                                <button 
+                                    className="md:hidden text-gray-700"
+                                    onClick={() => setMobileMenuOpen(true)}
+                                >
+                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+                    
+                    {/* Mobile Menu */}
+                    <div 
+                        className={`fixed inset-0 bg-black bg-opacity-50 z-50 transition-opacity ${mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        <div 
+                            className={`slide-menu ${mobileMenuOpen ? 'open' : ''} fixed left-0 top-0 bottom-0 w-80 bg-teal-600 p-8`}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="flex justify-between items-center mb-12">
+                                <FullLogo width={180} />
+                                <button onClick={() => setMobileMenuOpen(false)} className="text-white">
+                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div className="flex flex-col gap-6">
+                                {['services', 'case-studies', 'blog', 'about', 'contact'].map(page => (
+                                    <button
+                                        key={page}
+                                        onClick={() => {
+                                            onNavigate(page);
+                                            setMobileMenuOpen(false);
+                                        }}
+                                        className="text-white text-lg text-left hover:text-orange-400 transition-colors capitalize"
+                                    >
+                                        {page.replace('-', ' ')}
+                                    </button>
+                                ))}
+                                <button
+                                    onClick={() => {
+                                        onNavigate('audit');
+                                        setMobileMenuOpen(false);
+                                    }}
+                                    className="bg-orange-500 text-white px-6 py-3 rounded-full font-semibold mt-4 hover:bg-orange-600 transition-all"
+                                >
+                                    Get Free Audit
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            );
+        };
+        
+        // Footer Component
+        const Footer = ({ onNavigate }) => (
+            <footer className="bg-gray-900 text-gray-300 py-16">
+                <div className="max-w-7xl mx-auto px-6">
+                    <div className="grid md:grid-cols-4 gap-12 mb-12">
+                        <div>
+                            <FullLogo width={180} monochrome />
+                            <p className="mt-4 text-sm text-gray-400">
+                                AI marketing that works for Treasure Coast businesses.
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <h4 className="font-semibold text-white mb-4">Services</h4>
+                            <div className="flex flex-col gap-2">
+                                <button onClick={() => onNavigate('services')} className="text-sm hover:text-teal-400 transition-colors text-left">Lead Generation</button>
+                                <button onClick={() => onNavigate('services')} className="text-sm hover:text-teal-400 transition-colors text-left">Real Estate</button>
+                                <button onClick={() => onNavigate('services')} className="text-sm hover:text-teal-400 transition-colors text-left">Social Reels</button>
+                                <button onClick={() => onNavigate('services')} className="text-sm hover:text-teal-400 transition-colors text-left">Branding & Websites</button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 className="font-semibold text-white mb-4">Company</h4>
+                            <div className="flex flex-col gap-2">
+                                <button onClick={() => onNavigate('case-studies')} className="text-sm hover:text-teal-400 transition-colors text-left">Case Studies</button>
+                                <button onClick={() => onNavigate('blog')} className="text-sm hover:text-teal-400 transition-colors text-left">Blog</button>
+                                <button onClick={() => onNavigate('about')} className="text-sm hover:text-teal-400 transition-colors text-left">About</button>
+                                <button onClick={() => onNavigate('contact')} className="text-sm hover:text-teal-400 transition-colors text-left">Contact</button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 className="font-semibold text-white mb-4">Locations</h4>
+                            <div className="flex flex-col gap-2 text-sm">
+                                <p>Fort Pierce</p>
+                                <p>Port St. Lucie</p>
+                                <p>Stuart</p>
+                                <p>Jensen Beach</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div className="flex gap-6">
+                            <a href="#" className="text-gray-400 hover:text-orange-400 transition-colors">
+                                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            </a>
+                            <a href="#" className="text-gray-400 hover:text-orange-400 transition-colors">
+                                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                            </a>
+                            <a href="#" className="text-gray-400 hover:text-orange-400 transition-colors">
+                                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                            </a>
+                        </div>
+                        
+                        <div className="text-center md:text-left">
+                            <p className="text-sm">hello@groweasy.ai | (772) 123-4567</p>
+                            <p className="text-sm mt-2">© 2025 GrowEasy AI. Made on the Treasure Coast.</p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        );
+        
+        // Particles Background
+        const Particles = () => {
+            const particles = Array.from({ length: 20 }, (_, i) => ({
+                id: i,
+                left: `${Math.random() * 100}%`,
+                delay: `${Math.random() * 20}s`
+            }));
+            
+            return (
+                <div className="particles">
+                    {particles.map(particle => (
+                        <div
+                            key={particle.id}
+                            className="particle"
+                            style={{
+                                left: particle.left,
+                                animationDelay: particle.delay
+                            }}
+                        />
+                    ))}
+                </div>
+            );
+        };
+        
+        // Home Page
+        const HomePage = ({ onNavigate }) => {
+            const [showScrollIndicator, setShowScrollIndicator] = useState(true);
+            
+            useEffect(() => {
+                const handleScroll = () => setShowScrollIndicator(window.scrollY < 100);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+            
+            return (
+                <div>
+                    <Navigation currentPage="home" onNavigate={onNavigate} transparent />
+                    
+                    {/* Hero Section */}
+                    <section className="relative min-h-screen flex items-center justify-center gradient-bg overflow-hidden">
+                        <Particles />
+                        
+                        <div className="max-w-7xl mx-auto px-6 text-center relative z-10 pt-20">
+                            <div className="mb-8 flex justify-center">
+                                <FullLogo width={240} animated />
+                            </div>
+                            
+                            <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+                                Grow Local. Win Easy.
+                            </h1>
+                            
+                            <p className="text-xl md:text-2xl text-white/90 mb-12 max-w-3xl mx-auto">
+                                AI marketing that works — no tech headaches.
+                            </p>
+                            
+                            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+                                <button 
+                                    onClick={() => onNavigate('audit')}
+                                    className="bg-teal-600 text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-teal-700 teal-glow transition-all"
+                                >
+                                    Get Your Free AI Growth Audit
+                                </button>
+                                <button 
+                                    onClick={() => onNavigate('case-studies')}
+                                    className="bg-orange-500 text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-orange-600 orange-glow transition-all"
+                                >
+                                    See Real Results
+                                </button>
+                            </div>
+                            
+                            <div className="flex flex-wrap justify-center gap-8 text-white/80 text-sm">
+                                <div className="flex items-center gap-2">
+                                    <svg className="w-5 h-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                                    </svg>
+                                    <span>47+ Local Clients</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <svg className="w-5 h-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/>
+                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z"/>
+                                    </svg>
+                                    <span>$2.1M Leads Generated</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <svg className="w-5 h-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"/>
+                                    </svg>
+                                    <span>Treasure Coast Focused</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {showScrollIndicator && (
+                            <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 pulse-arrow">
+                                <svg className="w-8 h-8 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                                </svg>
+                            </div>
+                        )}
+                    </section>
+                    
+                    {/* Services Preview */}
+                    <section className="py-24 bg-white">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="text-center mb-16">
+                                <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                                    AI-Powered Growth
+                                </h2>
+                                <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+                                    We handle the tech, you get the leads
+                                </p>
+                            </div>
+                            
+                            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                                {[
+                                    { title: 'Lead Generation', icon: '🎯', desc: '100+ hyperlocal leads monthly' },
+                                    { title: 'Real Estate', icon: '🏠', desc: 'Property listings that convert' },
+                                    { title: 'Social Reels', icon: '📱', desc: 'Viral-ready content in minutes' },
+                                    { title: 'Branding', icon: '✨', desc: 'Websites that work while you sleep' }
+                                ].map((service, i) => (
+                                    <div key={i} className="bg-gray-50 p-8 rounded-3xl card-hover cursor-pointer">
+                                        <div className="text-4xl mb-4">{service.icon}</div>
+                                        <h3 className="text-xl font-bold text-gray-900 mb-2">{service.title}</h3>
+                                        <p className="text-gray-600">{service.desc}</p>
+                                    </div>
+                                ))}
+                            </div>
+                            
+                            <div className="text-center mt-12">
+                                <button 
+                                    onClick={() => onNavigate('services')}
+                                    className="bg-teal-600 text-white px-8 py-4 rounded-full font-semibold hover:bg-teal-700 teal-glow transition-all"
+                                >
+                                    Explore All Services
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* Social Proof */}
+                    <section className="py-24 bg-gray-900 text-white">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="text-center mb-16">
+                                <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                                    Real Results, Real Fast
+                                </h2>
+                            </div>
+                            
+                            <div className="grid md:grid-cols-3 gap-8">
+                                {[
+                                    { client: 'Dr. Lopez', result: '42 wellness leads', time: '14 days' },
+                                    { client: 'Sunrise Realty', result: '3 listings closed', time: '30 days' },
+                                    { client: 'Jensen Beach Café', result: '+214% foot traffic', time: '30 days' }
+                                ].map((case_, i) => (
+                                    <div key={i} className="bg-gray-800 p-8 rounded-3xl">
+                                        <div className="text-5xl font-bold text-teal-400 mb-4">{case_.result}</div>
+                                        <p className="text-lg mb-2">{case_.client}</p>
+                                        <p className="text-gray-400">in {case_.time}</p>
+                                    </div>
+                                ))}
+                            </div>
+                            
+                            <div className="text-center mt-12">
+                                <button 
+                                    onClick={() => onNavigate('case-studies')}
+                                    className="bg-orange-500 text-white px-8 py-4 rounded-full font-semibold hover:bg-orange-600 orange-glow transition-all"
+                                >
+                                    View All Case Studies
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* Final CTA */}
+                    <section className="py-24 bg-teal-600 text-white">
+                        <div className="max-w-4xl mx-auto px-6 text-center">
+                            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+                                Ready to Grow?
+                            </h2>
+                            <p className="text-xl mb-8 text-white/90">
+                                Get your free AI growth audit and discover the local leads you're missing
+                            </p>
+                            <button 
+                                onClick={() => onNavigate('audit')}
+                                className="bg-white text-teal-600 px-10 py-5 rounded-full text-lg font-bold hover:bg-gray-100 transition-all shadow-xl"
+                            >
+                                Claim Your Free Audit Now
+                            </button>
+                        </div>
+                    </section>
+                    
+                    <Footer onNavigate={onNavigate} />
+                </div>
+            );
+        };
+        
+        // Audit Page
+        const AuditPage = ({ onNavigate }) => {
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                phone: '',
+                businessType: ''
+            });
+            const [showStickyCTA, setShowStickyCTA] = useState(false);
+            const [openFAQ, setOpenFAQ] = useState(null);
+            const [submitted, setSubmitted] = useState(false);
+            
+            useEffect(() => {
+                const handleScroll = () => setShowStickyCTA(window.scrollY > 800);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setSubmitted(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+            
+            const faqs = [
+                { q: 'Is this really free?', a: 'Yes, completely free with no catch. We want to show you what\'s possible before you commit to anything.' },
+                { q: 'How long does the audit take?', a: 'We deliver your comprehensive AI audit within 48 hours of form submission.' },
+                { q: 'What happens after I submit?', a: 'You\'ll receive a detailed PDF audit plus a link to book your 15-minute strategy call at your convenience.' },
+                { q: 'Do I need to install anything?', a: 'Nope! Everything happens on our end. You just review the results.' },
+                { q: 'What areas do you serve?', a: 'We focus on Treasure Coast businesses: Fort Pierce, Port St. Lucie, Stuart, Jensen Beach, and surrounding areas.' }
+            ];
+            
+            if (submitted) {
+                return (
+                    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 to-orange-50 p-6">
+                        <div className="max-w-2xl w-full bg-white p-12 rounded-3xl shadow-2xl text-center">
+                            <div className="text-6xl mb-6">👨‍🍳</div>
+                            <h1 className="text-4xl font-bold text-gray-900 mb-4">
+                                Your AI Audit is Cooking!
+                            </h1>
+                            <p className="text-xl text-gray-600 mb-8">
+                                We're analyzing 150+ hyperlocal lead sources for your business. 
+                                Expect your detailed audit in your inbox within 48 hours.
+                            </p>
+                            <div className="bg-teal-50 p-6 rounded-2xl mb-8">
+                                <p className="font-semibold text-gray-900 mb-2">What's Next?</p>
+                                <p className="text-gray-600">
+                                    Check your email for your custom PDF audit + a link to book your 
+                                    15-minute strategy call with our team.
+                                </p>
+                            </div>
+                            <button 
+                                onClick={() => onNavigate('home')}
+                                className="bg-teal-600 text-white px-8 py-4 rounded-full font-semibold hover:bg-teal-700 transition-all"
+                            >
+                                Return to Home
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+            
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-teal-50 to-orange-50">
+                    {/* Minimal Header */}
+                    <div className="bg-white shadow-sm py-4 px-6">
+                        <div className="max-w-7xl mx-auto flex justify-between items-center">
+                            <LogoIcon size={40} />
+                            <button 
+                                onClick={() => onNavigate('home')}
+                                className="text-gray-600 hover:text-teal-600 transition-colors"
+                            >
+                                ← Back to Home
+                            </button>
+                        </div>
+                    </div>
+                    
+                    {/* Hero Form Section */}
+                    <section className="py-16 px-6">
+                        <div className="max-w-4xl mx-auto">
+                            <div className="text-center mb-12">
+                                <div className="flex justify-center mb-6">
+                                    <FullLogo width={200} animated />
+                                </div>
+                                <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+                                    Claim Your Free AI Growth Audit
+                                </h1>
+                                <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+                                    We'll show you exactly how many local leads you're missing — in 48 hours.
+                                </p>
+                            </div>
+                            
+                            <form onSubmit={handleSubmit} className="bg-white p-8 md:p-12 rounded-3xl shadow-2xl">
+                                <div className="space-y-6">
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Full Name *
+                                        </label>
+                                        <input
+                                            type="text"
+                                            required
+                                            value={formData.name}
+                                            onChange={(e) => setFormData({...formData, name: e.target.value})}
+                                            className="w-full px-6 py-4 rounded-2xl border-2 border-gray-200 focus:border-teal-600 focus:outline-none text-lg"
+                                            placeholder="John Smith"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Email Address *
+                                        </label>
+                                        <input
+                                            type="email"
+                                            required
+                                            value={formData.email}
+                                            onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                            className="w-full px-6 py-4 rounded-2xl border-2 border-gray-200 focus:border-teal-600 focus:outline-none text-lg"
+                                            placeholder="john@example.com"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Phone Number *
+                                        </label>
+                                        <input
+                                            type="tel"
+                                            required
+                                            value={formData.phone}
+                                            onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                                            className="w-full px-6 py-4 rounded-2xl border-2 border-gray-200 focus:border-teal-600 focus:outline-none text-lg"
+                                            placeholder="(772) 123-4567"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Business Type *
+                                        </label>
+                                        <select
+                                            required
+                                            value={formData.businessType}
+                                            onChange={(e) => setFormData({...formData, businessType: e.target.value})}
+                                            className="w-full px-6 py-4 rounded-2xl border-2 border-gray-200 focus:border-teal-600 focus:outline-none text-lg"
+                                        >
+                                            <option value="">Select your industry...</option>
+                                            <option value="healthcare">Healthcare/Wellness</option>
+                                            <option value="realestate">Real Estate</option>
+                                            <option value="restaurant">Restaurant/Café</option>
+                                            <option value="retail">Retail</option>
+                                            <option value="services">Professional Services</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <button
+                                        type="submit"
+                                        className="w-full bg-orange-500 text-white px-8 py-5 rounded-full text-xl font-bold hover:bg-orange-600 orange-glow transition-all"
+                                    >
+                                        Yes, Send My Audit 🚀
+                                    </button>
+                                    
+                                    <p className="text-center text-sm text-gray-500">
+                                        No spam, no credit card. Just pure value in 48 hours.
+                                    </p>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                    
+                    {/* What You Get */}
+                    <section className="py-16 px-6 bg-white">
+                        <div className="max-w-6xl mx-auto">
+                            <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">
+                                What You Get
+                            </h2>
+                            <div className="grid md:grid-cols-3 gap-8">
+                                {[
+                                    { icon: '🎯', title: '150+ Hyperlocal Leads Scored', desc: 'We identify every local search opportunity you\'re missing right now' },
+                                    { icon: '📊', title: 'AI Funnel Blueprint (PDF)', desc: 'Your personalized roadmap showing exactly how to capture those leads' },
+                                    { icon: '📞', title: '15-Min Strategy Call', desc: 'Book directly via Calendly — we walk you through everything' }
+                                ].map((item, i) => (
+                                    <div key={i} className="text-center p-8 rounded-3xl bg-gray-50">
+                                        <div className="text-5xl mb-4">{item.icon}</div>
+                                        <h3 className="text-xl font-bold text-gray-900 mb-3">{item.title}</h3>
+                                        <p className="text-gray-600">{item.desc}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* Proof Carousel */}
+                    <section className="py-16 px-6">
+                        <div className="max-w-6xl mx-auto">
+                            <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">
+                                Results Our Clients Actually Got
+                            </h2>
+                            <div className="grid md:grid-cols-2 gap-8">
+                                {[
+                                    { name: 'Dr. Lopez', business: 'Wellness Center', result: '42 qualified patient leads in 14 days', quote: 'I was skeptical about AI, but these leads actually showed up!' },
+                                    { name: 'Sarah Chen', business: 'Sunrise Realty', result: '3 listings closed from AI-generated social posts', quote: 'GrowEasy makes me look like a marketing genius to my sellers.' }
+                                ].map((testimonial, i) => (
+                                    <div key={i} className="bg-white p-8 rounded-3xl shadow-lg">
+                                        <div className="flex items-center gap-4 mb-4">
+                                            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center text-2xl font-bold text-teal-600">
+                                                {testimonial.name[0]}
+                                            </div>
+                                            <div>
+                                                <p className="font-bold text-gray-900">{testimonial.name}</p>
+                                                <p className="text-sm text-gray-600">{testimonial.business}</p>
+                                            </div>
+                                        </div>
+                                        <div className="text-3xl font-bold text-orange-500 mb-3">
+                                            {testimonial.result}
+                                        </div>
+                                        <p className="text-gray-600 italic">"{testimonial.quote}"</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* FAQ */}
+                    <section className="py-16 px-6 bg-white">
+                        <div className="max-w-3xl mx-auto">
+                            <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">
+                                Frequently Asked Questions
+                            </h2>
+                            <div className="space-y-4">
+                                {faqs.map((faq, i) => (
+                                    <div key={i} className="bg-gray-50 rounded-2xl overflow-hidden">
+                                        <button
+                                            onClick={() => setOpenFAQ(openFAQ === i ? null : i)}
+                                            className="w-full px-6 py-5 flex justify-between items-center text-left hover:bg-gray-100 transition-colors"
+                                        >
+                                            <span className="font-semibold text-gray-900">{faq.q}</span>
+                                            <svg 
+                                                className={`w-5 h-5 text-gray-600 transition-transform ${openFAQ === i ? 'rotate-180' : ''}`}
+                                                fill="none" 
+                                                stroke="currentColor" 
+                                                viewBox="0 0 24 24"
+                                            >
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                        <div className={`accordion-content ${openFAQ === i ? 'open' : ''}`}>
+                                            <p className="px-6 pb-5 text-gray-600">{faq.a}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* Final CTA */}
+                    <section className="py-16 px-6 bg-teal-600 text-white">
+                        <div className="max-w-3xl mx-auto text-center">
+                            <h2 className="text-4xl font-bold mb-6">
+                                Still Reading? Let's Do This.
+                            </h2>
+                            <p className="text-xl mb-8 text-white/90">
+                                Your competitors are already using AI. Don't get left behind.
+                            </p>
+                            <button 
+                                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                                className="bg-white text-teal-600 px-10 py-5 rounded-full text-lg font-bold hover:bg-gray-100 transition-all shadow-xl"
+                            >
+                                Get My Free Audit Now
+                            </button>
+                        </div>
+                    </section>
+                    
+                    {/* Sticky Mobile CTA */}
+                    <div className={`sticky-cta ${showStickyCTA ? 'visible' : ''} md:hidden bg-orange-500 p-4 shadow-2xl`}>
+                        <button 
+                            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                            className="w-full text-white font-bold py-3 text-center"
+                        >
+                            Get My Free Audit Now
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Services Page
+        const ServicesPage = ({ onNavigate }) => {
+            return (
+                <div>
+                    <Navigation currentPage="services" onNavigate={onNavigate} />
+                    
+                    <section className="pt-32 pb-20 px-6 bg-gradient-to-br from-teal-600 to-blue-700 text-white">
+                        <div className="max-w-7xl mx-auto text-center">
+                            <h1 className="text-5xl md:text-6xl font-bold mb-6">
+                                Stop Chasing Leads. Let AI Deliver Them.
+                            </h1>
+                            <p className="text-xl mb-12 max-w-3xl mx-auto">
+                                Complete marketing automation for Treasure Coast businesses
+                            </p>
+                            <button 
+                                onClick={() => onNavigate('audit')}
+                                className="bg-orange-500 text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-orange-600 orange-glow transition-all"
+                            >
+                                Start 7-Day Lead Pilot
+                            </button>
+                        </div>
+                    </section>
+                    
+                    <section className="py-20 px-6">
+                        <div className="max-w-7xl mx-auto">
+                            <h2 className="text-4xl font-bold text-center mb-16">Our Services</h2>
+                            
+                            <div className="grid md:grid-cols-2 gap-12 mb-20">
+                                {[
+                                    {
+                                        title: 'Lead Generation',
+                                        icon: '🎯',
+                                        desc: 'AI-powered lead capture and qualification',
+                                        features: ['150+ hyperlocal leads/month', 'Automated follow-up sequences', 'CRM integration', 'Lead scoring & analytics']
+                                    },
+                                    {
+                                        title: 'Real Estate Marketing',
+                                        icon: '🏠',
+                                        desc: 'Listings that sell themselves',
+                                        features: ['AI-generated property descriptions', 'Virtual staging & tours', 'Automated social posting', 'Buyer/seller lead funnels']
+                                    },
+                                    {
+                                        title: 'Social Reels & Content',
+                                        icon: '📱',
+                                        desc: 'Viral-ready content in minutes',
+                                        features: ['30+ reels per month', 'Trending audio & hooks', 'Brand-matched editing', 'Multi-platform distribution']
+                                    },
+                                    {
+                                        title: 'Branding & Websites',
+                                        icon: '✨',
+                                        desc: 'Sites that work while you sleep',
+                                        features: ['AI-optimized design', 'Lead capture forms', 'SEO foundation', 'Mobile-first approach']
+                                    }
+                                ].map((service, i) => (
+                                    <div key={i} className="bg-white p-8 rounded-3xl shadow-lg card-hover">
+                                        <div className="text-5xl mb-4">{service.icon}</div>
+                                        <h3 className="text-2xl font-bold mb-3">{service.title}</h3>
+                                        <p className="text-gray-600 mb-6">{service.desc}</p>
+                                        <ul className="space-y-2">
+                                            {service.features.map((feature, j) => (
+                                                <li key={j} className="flex items-start gap-2">
+                                                    <svg className="w-5 h-5 text-teal-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/>
+                                                    </svg>
+                                                    <span className="text-gray-700">{feature}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                ))}
+                            </div>
+                            
+                            {/* Pricing */}
+                            <div className="bg-gray-50 p-12 rounded-3xl">
+                                <h2 className="text-4xl font-bold text-center mb-12">Simple, Transparent Pricing</h2>
+                                <div className="grid md:grid-cols-3 gap-8">
+                                    {[
+                                        { name: 'Basic', price: '$1,500', leads: '100 leads/mo', features: ['AI lead capture', 'Email sequences', 'Monthly reporting'] },
+                                        { name: 'Pro', price: '$3,000', leads: '300 leads/mo', features: ['Everything in Basic', 'SMS campaigns', 'Social media content', 'Priority support'], popular: true },
+                                        { name: 'Elite', price: '$5,000', leads: 'Unlimited', features: ['Everything in Pro', 'Full automation', 'Paid ad management', 'Dedicated strategist'] }
+                                    ].map((tier, i) => (
+                                        <div key={i} className={`bg-white p-8 rounded-3xl ${tier.popular ? 'ring-4 ring-teal-600 shadow-2xl' : 'shadow-lg'}`}>
+                                            {tier.popular && (
+                                                <div className="bg-teal-600 text-white text-sm font-bold px-4 py-1 rounded-full inline-block mb-4">
+                                                    Most Popular
+                                                </div>
+                                            )}
+                                            <h3 className="text-2xl font-bold mb-2">{tier.name}</h3>
+                                            <div className="text-4xl font-bold text-teal-600 mb-2">{tier.price}</div>
+                                            <p className="text-gray-600 mb-6">per month</p>
+                                            <p className="text-lg font-semibold mb-6">{tier.leads}</p>
+                                            <ul className="space-y-3 mb-8">
+                                                {tier.features.map((feature, j) => (
+                                                    <li key={j} className="flex items-start gap-2">
+                                                        <svg className="w-5 h-5 text-teal-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/>
+                                                        </svg>
+                                                        <span className="text-gray-700">{feature}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                            <button 
+                                                onClick={() => onNavigate('audit')}
+                                                className={`w-full py-3 rounded-full font-semibold transition-all ${
+                                                    tier.popular 
+                                                        ? 'bg-teal-600 text-white hover:bg-teal-700 teal-glow' 
+                                                        : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
+                                                }`}
+                                            >
+                                                Get Started
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <Footer onNavigate={onNavigate} />
+                </div>
+            );
+        };
+        
+        // Placeholder Pages
+        const PlaceholderPage = ({ title, onNavigate }) => (
+            <div>
+                <Navigation currentPage={title.toLowerCase()} onNavigate={onNavigate} />
+                <div className="min-h-screen pt-32 pb-20 px-6">
+                    <div className="max-w-4xl mx-auto text-center">
+                        <h1 className="text-5xl font-bold mb-6">{title}</h1>
+                        <p className="text-xl text-gray-600 mb-8">Coming soon! This page is under construction.</p>
+                        <button 
+                            onClick={() => onNavigate('home')}
+                            className="bg-teal-600 text-white px-8 py-4 rounded-full font-semibold hover:bg-teal-700 transition-all"
+                        >
+                            Return to Home
+                        </button>
+                    </div>
+                </div>
+                <Footer onNavigate={onNavigate} />
+            </div>
+        );
+        
+        // Main App
+        const App = () => {
+            const [currentPage, setCurrentPage] = useState('home');
+            
+            useEffect(() => {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }, [currentPage]);
+            
+            const renderPage = () => {
+                switch(currentPage) {
+                    case 'home':
+                        return <HomePage onNavigate={setCurrentPage} />;
+                    case 'audit':
+                        return <AuditPage onNavigate={setCurrentPage} />;
+                    case 'services':
+                        return <ServicesPage onNavigate={setCurrentPage} />;
+                    case 'case-studies':
+                        return <PlaceholderPage title="Case Studies" onNavigate={setCurrentPage} />;
+                    case 'blog':
+                        return <PlaceholderPage title="Blog" onNavigate={setCurrentPage} />;
+                    case 'about':
+                        return <PlaceholderPage title="About Us" onNavigate={setCurrentPage} />;
+                    case 'contact':
+                        return <PlaceholderPage title="Contact" onNavigate={setCurrentPage} />;
+                    default:
+                        return <HomePage onNavigate={setCurrentPage} />;
+                }
+            };
+            
+            return renderPage();
+        };
+        
+        // Render
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
